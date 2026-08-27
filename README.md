@@ -12,10 +12,6 @@ prefixo `github:`, senão o npm procura no registro público, não
 encontra, e dá erro:
 
 ```bash
-# ❌ ERRADO - procura no registro público do npm (não existe lá)
-npm install @payment-system-mp/react-widget
-
-# ✅ CERTO - busca direto deste repositório
 npm install github:jefferson-da-silva-santos/payment-widget-react @mui/material @mui/icons-material @emotion/react @emotion/styled
 ```
 
