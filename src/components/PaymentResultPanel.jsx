@@ -114,7 +114,7 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
         </Stack>
       )}
 
-      {current.pix?.qrCodeBase64 && (
+      {isPending && current.pix?.qrCodeBase64 && (
         <Stack spacing={1.5} className="pw-qr-card" sx={{ alignItems: "center" }}>
           <QrCodeModal
             qrCodeBase64={current.pix.qrCodeBase64}
