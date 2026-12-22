@@ -1,8 +1,7 @@
 // ARQUIVO: src/components/MethodSelector.jsx
-import Tabs from '@mui/material/Tabs';
-import Tab from '@mui/material/Tab';
+// Escolha do método em pílulas que rolam na horizontal. Sem linha de
+// divisão nem números: o método ativo é marcado pela cor do sistema.
 import Box from '@mui/material/Box';
-import Avatar from '@mui/material/Avatar';
 
 const METHOD_LABEL = {
   PIX: 'Pix',
@@ -21,46 +20,35 @@ const METHOD_LABEL = {
 export default function MethodSelector({ methods, active, onChange }) {
   if (methods.length <= 1) return null;
 
+  function onKeyDown(e) {
+    const i = methods.indexOf(active);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const next = methods[(i + (e.key === 'ArrowRight' ? 1 : methods.length - 1)) % methods.length];
+      onChange(next);
+      e.currentTarget.querySelector(`[data-method="${next}"]`)?.focus();
+    }
+  }
+
   return (
-    <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 1 }}>
-      <Tabs
-        value={active}
-        onChange={(_, value) => onChange(value)}
-        variant="scrollable"
-        scrollButtons="auto"
-        allowScrollButtonsMobile
-        TabIndicatorProps={{ sx: { height: 2, borderRadius: 999 } }}
-      >
-        {methods.map((method, index) => (
-          <Tab
+    <Box className="pw-methods" role="tablist" aria-label="Forma de pagamento" onKeyDown={onKeyDown}>
+      {methods.map((method) => {
+        const selected = method === active;
+        return (
+          <button
             key={method}
-            value={method}
-            label={METHOD_LABEL[method] ?? method}
-            iconPosition="start"
-            icon={
-              <Avatar
-                sx={{
-                  width: 20,
-                  height: 20,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  bgcolor: active === method ? 'primary.main' : 'action.selected',
-                  color: active === method ? 'primary.contrastText' : 'text.secondary',
-                }}
-              >
-                {index + 1}
-              </Avatar>
-            }
-            sx={{
-              minHeight: 44,
-              fontSize: 12.5,
-              fontWeight: 650,
-              textTransform: 'none',
-              gap: 1,
-            }}
-          />
-        ))}
-      </Tabs>
+            type="button"
+            role="tab"
+            data-method={method}
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            className={`pw-method${selected ? ' is-active' : ''}`}
+            onClick={() => onChange(method)}
+          >
+            {METHOD_LABEL[method] ?? method}
+          </button>
+        );
+      })}
     </Box>
   );
 }

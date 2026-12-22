@@ -6,6 +6,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 import QrCodeModal from './QrCodeModal.jsx';
+import { rejectionMessage } from '../errors/rejectionReasons.js';
 
 const STATUS_LABEL = {
   PENDING: 'Aguardando pagamento',
@@ -59,7 +60,8 @@ function StatusIcon({ status }) {
   return <CheckIcon />;
 }
 
-export default function PaymentResultPanel({ payment, apiClient, onApproved, onRejected, onCancelled, onStatusChange }) {
+export default function PaymentResultPanel({ payment, apiClient, onApproved, onRejected, onCancelled, onStatusChange, onRetry }) {
+  const [copied, setCopied] = useState(false);
   const [current, setCurrent] = useState(payment);
   const pollRef = useRef(null);
 
@@ -95,6 +97,24 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
   if (!current) return null;
 
   const color = statusColor(current.status);
+  const isRejected = current.status === 'REJECTED';
+  const detail = current.statusDetail ?? current.status_detail;
+  const description = isRejected
+    ? rejectionMessage(detail)
+    : current.status === 'IN_PROCESS' && detail
+      ? rejectionMessage(detail)
+      : STATUS_DESCRIPTION[current.status] ?? '';
+  const canRetry = onRetry && ['REJECTED', 'CANCELLED'].includes(current.status);
+
+  async function copyPix() {
+    try {
+      await navigator.clipboard?.writeText(current.pix.qrCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   return (
     <Stack spacing={2.5} className="pw-session">
@@ -105,7 +125,7 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
         <Stack spacing={0.15}>
           <Typography className="pw-status-label">{STATUS_LABEL[current.status] ?? current.status}</Typography>
           <Typography variant="caption" color="text.secondary">
-            {STATUS_DESCRIPTION[current.status] ?? ''}
+            {description}
           </Typography>
         </Stack>
       </Stack>
@@ -126,24 +146,26 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
           <Typography variant="caption" color="text.secondary">
             Clique no QR Code para ampliar
           </Typography>
-          <Button
-            size="small"
-            variant="outlined"
-            onClick={() => navigator.clipboard?.writeText(current.pix.qrCode)}
-          >
-            Copiar código Pix
+          <Button size="small" variant="text" onClick={copyPix} aria-live="polite">
+            {copied ? 'Código copiado' : 'Copiar código Pix'}
           </Button>
         </Stack>
       )}
 
       {current.ticketUrl && (
-        <Button variant="outlined" href={current.ticketUrl} target="_blank" rel="noreferrer">
+        <Button variant="text" className="pw-soft-button" href={current.ticketUrl} target="_blank" rel="noreferrer">
           Abrir boleto
         </Button>
       )}
 
+      {canRetry && (
+        <Button variant="contained" onClick={onRetry}>
+          Tentar de novo
+        </Button>
+      )}
+
       {current.status === 'APPROVED' && (
-        <Button variant="outlined" href={apiClient.getReceiptUrl(current.id)} target="_blank" rel="noreferrer">
+        <Button variant="text" className="pw-soft-button" href={apiClient.getReceiptUrl(current.id)} target="_blank" rel="noreferrer">
           Baixar comprovante
         </Button>
       )}

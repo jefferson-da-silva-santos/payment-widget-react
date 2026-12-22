@@ -13,6 +13,8 @@
 //   POST {apiBaseUrl}/payments/:id/refund
 //   POST {apiBaseUrl}/payments/:id/cancel
 //   GET  {apiBaseUrl}/payments/:id/receipt -> PDF do comprovante (só para APROVADOS)
+//   POST {apiBaseUrl}/subscriptions       -> cria assinatura no cartão (recorrência, opcional)
+//   GET  {apiBaseUrl}/subscriptions/:id   -> consulta a assinatura (opcional)
 //
 // Todas as respostas JSON devem seguir o mesmo envelope do payment-system-mp:
 //   { success, message, data, meta, timestamp }
@@ -20,11 +22,21 @@
 // ==========================================================
 
 async function request(apiBaseUrl, path, options = {}) {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    body: options.body ? JSON.stringify(options.body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(`${apiBaseUrl}${path}`, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+    });
+  } catch (cause) {
+    // Sem internet, CORS ou servidor fora do ar: o fetch nem chega a
+    // ter resposta. Marcamos para a tela mostrar uma frase amigável.
+    const error = new Error('Falha de rede ao falar com o backend.');
+    error.isNetworkError = true;
+    error.cause = cause;
+    throw error;
+  }
 
   const body = await response.json().catch(() => null);
 
@@ -56,5 +68,7 @@ export function createApiClient(apiBaseUrl) {
     // parse de JSON. Navegação de <a href> não é bloqueada por CORS
     // (diferente de fetch/XHR lendo o corpo da resposta).
     getReceiptUrl: (id) => `${apiBaseUrl}/payments/${id}/receipt`,
+    createSubscription: (payload) => request(apiBaseUrl, '/subscriptions', { method: 'POST', body: payload }),
+    getSubscription: (id) => request(apiBaseUrl, `/subscriptions/${id}`),
   };
 }

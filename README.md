@@ -39,6 +39,7 @@ GET  {apiBaseUrl}/payments/:id        -> consulta (?syncWithMp=true opcional)
 POST {apiBaseUrl}/payments/:id/refund
 POST {apiBaseUrl}/payments/:id/cancel
 GET  {apiBaseUrl}/payments/:id/receipt -> PDF do comprovante (só para pagamentos APROVADOS - resposta binária, não JSON)
+POST {apiBaseUrl}/subscriptions        -> só se usar `recurring`: repassa para POST /subscriptions do payment-system-mp
 ```
 
 Todas as respostas devem seguir o mesmo envelope do `payment-system-mp`
@@ -85,9 +86,51 @@ function Checkout() {
 | `draftKey` | string | `'pw-draft'` | Chave de armazenamento (isole por contexto se precisar) |
 | `onPaymentCreated` | function | — | Chamado assim que o pagamento é criado (qualquer status) |
 | `onPaymentApproved` | function | — | Chamado quando o status vira `APPROVED` (inclusive via polling) |
-| `onError` | function | — | Chamado em qualquer falha de criação |
-| `accentColor` | string | `#6d5ef8` | Sobrescreve a cor de destaque |
-| `theme` | `'dark'` \| `'light'` | `'dark'` | Tema do componente - paleta própria pra cada um, não é só inverter cores |
+| `onError` | function | — | Recebe o erro técnico original (a tela só mostra a frase amigável) |
+| `recurring` | boolean \| object | — | Mostra "Cobrar automaticamente" no cartão de crédito. `true` = todo mês; ou `{ frequency, frequencyType: 'MONTHS'\|'DAYS', startDate, endDate, defaultChecked, label }` |
+| `onSubscriptionCreated` | function | — | Chamado quando a assinatura é criada |
+| `variant` | `'embedded'` \| `'card'` | `'embedded'` | `embedded`: sem borda, sem sombra e sem fundo, ocupa 100% do container. `card`: caixa própria (visual antigo, sem sombra) |
+| `appearance` | object | — | Cores e medidas do seu sistema: `{ primary, background, surface, text, mutedText, border, danger, success, warning, radius, fontFamily }` |
+| `accentColor` | string | `#6d5ef8` | Atalho para `appearance.primary` |
+| `theme` | `'auto'` \| `'dark'` \| `'light'` | `'auto'` | `auto` olha o fundo do container e escolhe claro ou escuro sozinho |
+| `className` / `sx` | — | — | Estilo extra na raiz |
+
+## Encaixar em qualquer sistema (2.1)
+
+Por padrão o widget não tem moldura: quem decide borda, fundo e
+espaçamento é o container do seu sistema. Os campos são preenchidos
+(sem contorno) e tudo sai das variáveis da `appearance`:
+
+```jsx
+<PaymentWidget
+  apiBaseUrl="/api/pagamentos"
+  publicKey={publicKey}
+  amount={47}
+  appearance={{ primary: '#0f766e', radius: 10, fontFamily: 'inherit' }}
+/>
+```
+
+Também dá para sobrescrever no CSS, dentro de `.pw-root`:
+`--pw-accent`, `--pw-surface`, `--pw-text`, `--pw-muted`, `--pw-danger`,
+`--pw-success`, `--pw-radius`, `--pw-font`.
+
+## Erros que o pagador vê (2.1)
+
+O widget nunca mostra o texto cru do Mercado Pago ou do backend:
+
+- Antes de enviar, confere número do cartão (Luhn), nome, validade
+  (inclusive cartão vencido), CVV, e-mail, CPF/CNPJ e endereço do boleto.
+  O erro aparece no próprio campo e some quando a pessoa corrige.
+- Erros do `createCardToken` (ex.: `invalid expiration year`) viram
+  "Confira o ano de validade." no campo Validade.
+- Recusas (`statusDetail`, ex.: `cc_rejected_insufficient_amount`)
+  viram uma frase com o que fazer e um botão "Tentar de novo". O
+  `statusDetail` vem do payment-system-mp a partir desta versão.
+- Rede fora, 429, 500 etc. viram frases curtas. O erro original vai
+  para `onError`.
+
+As funções de tradução são exportadas (`translateCardTokenError`,
+`rejectionMessage`, `friendlyApiError`, `validateCardFields`...).
 
 ## Sobre o tema (Material UI)
 

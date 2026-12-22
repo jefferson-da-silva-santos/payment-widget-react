@@ -19,11 +19,11 @@ export default function SavedCardsPicker({ savedCards, selected, onSelect }) {
         {savedCards.map((card) => (
           <Paper
             key={card.id}
-            variant="outlined"
+            elevation={0}
             sx={{
               px: 1.5,
-              borderColor: selected === card.id ? 'primary.main' : 'divider',
-              bgcolor: selected === card.id ? 'action.selected' : 'transparent',
+              borderRadius: 'var(--pw-radius)',
+              bgcolor: selected === card.id ? 'color-mix(in srgb, var(--pw-accent) 13%, transparent)' : 'var(--pw-surface)',
             }}
           >
             <FormControlLabel
@@ -42,7 +42,7 @@ export default function SavedCardsPicker({ savedCards, selected, onSelect }) {
           </Paper>
         ))}
 
-        <Paper variant="outlined" sx={{ px: 1.5, borderColor: selected === 'new' ? 'primary.main' : 'divider' }}>
+        <Paper elevation={0} sx={{ px: 1.5, borderRadius: 'var(--pw-radius)', bgcolor: selected === 'new' ? 'color-mix(in srgb, var(--pw-accent) 13%, transparent)' : 'var(--pw-surface)' }}>
           <FormControlLabel value="new" control={<Radio size="small" />} label="Usar outro cartão" sx={{ width: '100%', m: 0, py: 0.5 }} />
         </Paper>
       </Stack>
