@@ -48,6 +48,21 @@ async function request(apiBaseUrl, path, options = {}) {
     throw error;
   }
 
+  // Resposta veio com status de sucesso, mas o corpo não é um JSON
+  // válido (vazio ou cortado no meio - típico de timeout/instabilidade
+  // de rede, ou de um servidor "acordando" de um cold start). Sem essa
+  // checagem, o `null` seguia adiante e quebrava mais na frente com um
+  // erro de destructuring cru ("Cannot destructure property 'data' of
+  // ... as it is null"), sem explicação nenhuma pro usuário. Lança um
+  // erro claro em vez disso, pra cair no fluxo normal de erro (mensagem
+  // na tela + botão pra tentar de novo).
+  if (body === null) {
+    const error = new Error('Resposta inválida do servidor. Tente novamente em instantes.');
+    error.statusCode = response.status;
+    error.code = 'INVALID_JSON_RESPONSE';
+    throw error;
+  }
+
   return body;
 }
 
