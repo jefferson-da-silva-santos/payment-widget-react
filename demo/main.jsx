@@ -17,6 +17,7 @@ window.MercadoPago = function () {
   };
 };
 
+const PIX = { qrCode: '00020126580014BR.GOV.BCB.PIX0136exemplo-de-chave-pix-copia-e-cola5204000053039865802BR', qrCodeBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' };
 const realFetch = window.fetch;
 window.fetch = async (url, opts = {}) => {
   await new Promise((r) => setTimeout(r, 400));
@@ -24,10 +25,17 @@ window.fetch = async (url, opts = {}) => {
   const json = (status, data) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
   if (scenario === 'net') throw new TypeError('Failed to fetch');
   if (scenario === 'api500') return json(500, { success: false, message: 'PrismaClientKnownRequestError: Unique constraint failed' });
+  if (/\/payments\/p1/.test(String(url))) {
+    window.__polls = (window.__polls || 0) + 1;
+    if (scenario === 'pix-429') return json(429, { success: false, message: 'Muitas requisições', code: 'RATE_LIMITED' });
+    const status = window.__polls >= 3 ? 'APPROVED' : 'PENDING';
+    return json(200, { success: true, data: { id: 'p1', status, method: 'PIX', pix: PIX } });
+  }
   if (String(url).endsWith('/subscriptions')) {
     return json(201, { success: true, data: { id: 'sub_1', status: 'AUTHORIZED', nextPaymentDate: '2027-01-22T12:00:00Z', lastFourDigits: '4242' } });
   }
   if (String(url).endsWith('/payments') && opts.method === 'POST') {
+    if (scenario.startsWith('pix')) return json(201, { success: true, data: { id: 'p1', status: 'PENDING', method: 'PIX', pix: PIX } });
     if (scenario === 'rejected') return json(201, { success: true, data: { id: 'p1', status: 'REJECTED', statusDetail: 'cc_rejected_insufficient_amount', method: body.method } });
     return json(201, { success: true, data: { id: 'p1', status: 'APPROVED', method: body.method, amount: body.amount } });
   }

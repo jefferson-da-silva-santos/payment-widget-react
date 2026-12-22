@@ -31,9 +31,9 @@ export default function SavedCardsPicker({ savedCards, selected, onSelect }) {
               control={<Radio size="small" />}
               sx={{ width: '100%', m: 0, py: 0.5 }}
               label={
-                <Stack direction="row" justifyContent="space-between" width="100%">
+                <Stack direction="row" sx={{ justifyContent: "space-between", width: "100%" }}>
                   <Typography variant="body2">•••• {card.lastFourDigits}</Typography>
-                  <Typography variant="caption" color="text.secondary" textTransform="uppercase">
+                  <Typography variant="caption" color="text.secondary" sx={{ textTransform: "uppercase" }}>
                     {card.brand}
                   </Typography>
                 </Stack>

@@ -225,7 +225,7 @@ export default function CardSession({
                     disableUnderline: true,
                     endAdornment: brand.id !== 'unknown' && (
                       <InputAdornment position="end">
-                        <Typography variant="caption" fontWeight={700} color="text.secondary">
+                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
                           {BRAND_LABEL[brand.id]}
                         </Typography>
                       </InputAdornment>
@@ -285,7 +285,7 @@ export default function CardSession({
                   control={<Switch checked={subscribing} onChange={(e) => onRecurringChange?.(e.target.checked)} sx={{ mt: -0.5 }} />}
                   label={
                     <Stack spacing={0.25} sx={{ flex: 1, pr: 1 }}>
-                      <Typography variant="body2" fontWeight={650}>{recurring.label}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 650 }}>{recurring.label}</Typography>
                       <Typography variant="caption" color="text.secondary">
                         {subscribing
                           ? `O valor é cobrado neste cartão ${recurring.period}. Dá para cancelar quando quiser.`
