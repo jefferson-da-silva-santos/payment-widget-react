@@ -24,6 +24,8 @@ export default function AmountHeader({
   description,
   editable,
   inputProps,
+  label = "Valor a pagar",
+  suffix = null,
 }) {
   const spaceIndex = display.indexOf(" ");
   const currencyPrefix = spaceIndex > -1 ? display.slice(0, spaceIndex) : "";
@@ -36,7 +38,7 @@ export default function AmountHeader({
           <ShieldIcon />
         </Box>
         <Typography variant="caption" className="pw-amount-label">
-          Valor a pagar
+          {label}
         </Typography>
       </Stack>
 
@@ -46,6 +48,7 @@ export default function AmountHeader({
         <Typography component="p" className="pw-amount-value pw-mono">
           {currencyPrefix && <span className="pw-amount-currency">{currencyPrefix}</span>}
           <span className="pw-amount-figure">{figure}</span>
+          {suffix && <span className="pw-amount-suffix">{suffix}</span>}
         </Typography>
       )}
 

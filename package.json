@@ -1,6 +1,6 @@
 {
   "name": "@payment-system-mp/react-widget",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Componente React de checkout (Pix, cartão, boleto, saldo MP) para integração com o payment-system-mp.",
   "type": "module",
   "main": "src/index.js",

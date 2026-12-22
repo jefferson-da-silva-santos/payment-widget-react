@@ -2,51 +2,83 @@
    Folha única com tokens visuais + animações do widget. Escopada sob
    .pw-root para nunca vazar para o app hospedeiro. Mobile-first, com
    ajustes de densidade/tamanho a partir de 640px (desktop). */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
 
 /* ==================== Tokens & base ==================== */
+/* Cores e medidas vêm da prop `appearance` (variáveis --pw-*). Sem
+   borda e sem sombra: no modo "embedded" (padrão) o widget é só o
+   conteúdo, e o container do sistema decide moldura e fundo. */
 .pw-root {
-  --pw-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --pw-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --pw-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --pw-space: 20px;
+  --pw-font-display: var(--pw-font, inherit);
+  --pw-font-body: var(--pw-font, inherit);
+  --pw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-space: 0px;
+  --pw-gap: 20px;
   font-family: var(--pw-font-body);
   -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
 }
+.pw-root *, .pw-root *::before, .pw-root *::after { box-sizing: border-box; }
+.pw-root--card { --pw-space: 20px; }
 @media (min-width: 640px) {
-  .pw-root { --pw-space: 26px; }
+  .pw-root--card { --pw-space: 26px; }
 }
 
 .pw-root .pw-display { font-family: var(--pw-font-display); letter-spacing: -0.01em; }
 .pw-root .pw-mono { font-family: var(--pw-mono); }
+.pw-root .pw-session-title { font-size: 15px; font-weight: 700; }
 
 /* ==================== Cabeçalho de valor ==================== */
-.pw-amount-header {
-  position: relative;
-  padding: var(--pw-space) var(--pw-space) 22px;
-  background: radial-gradient(120% 160% at 12% -20%, color-mix(in srgb, var(--pw-accent, #6d5ef8) 14%, transparent), transparent 65%);
-  border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent);
-}
-.pw-amount-eyebrow { margin-bottom: 12px; }
+.pw-amount-header { padding: var(--pw-space) var(--pw-space) 18px; }
+.pw-root--card .pw-amount-header { padding-top: calc(var(--pw-space) + 2px); }
+.pw-amount-eyebrow { margin-bottom: 8px; }
 .pw-amount-eyebrow-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   border-radius: 50%;
-  color: var(--pw-accent, #6d5ef8);
-  background: color-mix(in srgb, var(--pw-accent, #6d5ef8) 16%, transparent);
+  color: var(--pw-accent);
+  background: color-mix(in srgb, var(--pw-accent) 14%, transparent);
 }
-.pw-amount-label { display: block; text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.75; }
-.pw-amount-value { display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 42px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; border: none; padding: 0; width: 100%; }
-.pw-amount-currency { font-size: 0.4em; font-weight: 700; letter-spacing: -0.01em; color: var(--pw-accent, #6d5ef8); align-self: flex-start; margin-top: 0.4em; }
+.pw-amount-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--pw-muted); }
+.pw-root .pw-amount-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; border: none; padding: 0; width: 100%; color: var(--pw-text); font-family: var(--pw-font-display); }
+.pw-root .pw-amount-value.pw-mono { font-family: var(--pw-font-display); }
+.pw-amount-currency { font-size: 0.42em; font-weight: 700; letter-spacing: 0; color: var(--pw-muted); align-self: flex-start; margin-top: 0.35em; }
 .pw-amount-figure { font-variant-numeric: tabular-nums; }
-.pw-amount-desc { display: block; margin-top: 10px; opacity: 0.85; }
+.pw-amount-suffix { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--pw-muted); }
+.pw-amount-desc { display: block; margin-top: 8px; color: var(--pw-muted); }
 @media (min-width: 640px) {
-  .pw-amount-value { font-size: 50px; }
+  .pw-root .pw-amount-value { font-size: 44px; }
 }
+
+/* ==================== Métodos (pílulas) ==================== */
+.pw-methods {
+  display: flex;
+  gap: 6px;
+  padding: 0 var(--pw-space) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pw-methods::-webkit-scrollbar { display: none; }
+.pw-method {
+  flex-shrink: 0;
+  border: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--pw-muted);
+  background: var(--pw-surface);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pw-method:hover { color: var(--pw-text); }
+.pw-method.is-active { color: var(--pw-accent); background: color-mix(in srgb, var(--pw-accent) 15%, transparent); }
+.pw-method:focus-visible { outline: 2px solid var(--pw-accent); outline-offset: 2px; }
 
 /* ==================== Cartão ==================== */
 .pw-card-scene { perspective: 1400px; }
@@ -72,7 +104,6 @@
   background:
     radial-gradient(120% 140% at 88% -10%, rgba(255, 255, 255, 0.16), transparent 55%),
     linear-gradient(150deg, #3d4252 0%, #262a35 48%, #12141a 100%);
-  box-shadow: 0 20px 40px -8px rgba(10, 11, 16, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 .pw-card-face--front { padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -193,7 +224,7 @@
   .pw-barcode { height: 104px; }
 }
 @keyframes pw-bar-grow { 0% { transform: scaleY(0); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
-.pw-scan-line { position: absolute; top: -8px; bottom: -8px; width: 3px; border-radius: 2px; background: var(--pw-accent, #6d5ef8); box-shadow: 0 0 14px 2px color-mix(in srgb, var(--pw-accent, #6d5ef8) 80%, transparent); animation: pw-scan var(--pw-scan-duration, 2.4s) ease-in-out infinite; }
+.pw-scan-line { position: absolute; top: -8px; bottom: -8px; width: 3px; border-radius: 2px; background: var(--pw-accent, #6d5ef8); animation: pw-scan var(--pw-scan-duration, 2.4s) ease-in-out infinite; }
 @keyframes pw-scan { 0%, 100% { left: 0%; opacity: 0; } 8% { opacity: 1; } 50% { left: 100%; opacity: 1; } 58% { opacity: 0; } }
 
 /* ==================== Saldo em conta: cartão de confirmação ==================== */
@@ -216,7 +247,6 @@
   border-radius: 14px;
   color: #aeb4c4;
   background: linear-gradient(155deg, #2c3040, #181b24);
-  box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 .pw-wallet-card::after {
@@ -232,7 +262,6 @@
 .pw-root[data-pw-theme="light"] .pw-wallet-card {
   color: #4c5470;
   background: linear-gradient(155deg, #ffffff, #eceef5);
-  box-shadow: 0 16px 30px -16px rgba(20, 22, 40, 0.22), inset 0 0 0 1px rgba(20, 22, 40, 0.07);
 }
 .pw-root[data-pw-theme="light"] .pw-wallet-card::after {
   background: linear-gradient(75deg, transparent 35%, rgba(255, 255, 255, 0.65) 50%, transparent 65%);
@@ -246,7 +275,6 @@
   width: 6%;
   border-radius: 999px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--pw-accent, #6d5ef8) 65%, white 15%), var(--pw-accent, #6d5ef8));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--pw-accent, #6d5ef8) 70%, transparent);
   animation: pw-wallet-fill var(--pw-wallet-duration, 2.8s) cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 .pw-wallet-check {
@@ -279,49 +307,88 @@
   50% { opacity: 0.9; transform: scale(1.08); }
 }
 
-/* ==================== Tabs / inputs polish ==================== */
-.pw-root .MuiTabs-root { min-height: 46px; }
-.pw-root .MuiTab-root { transition: color 0.15s ease; }
-.pw-root .MuiTab-root:hover { color: var(--pw-accent, inherit); }
-.pw-root .MuiOutlinedInput-root { transition: box-shadow 0.15s ease, border-color 0.15s ease; }
-.pw-root .MuiOutlinedInput-root.Mui-focused { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pw-accent, #6d5ef8) 22%, transparent); }
-.pw-root .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: transparent;
+/* ==================== Campos: preenchidos, sem contorno ==================== */
+.pw-root .MuiFilledInput-root {
+  background: var(--pw-surface);
+  border-radius: var(--pw-radius);
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, background 0.15s ease;
 }
-.pw-root .MuiOutlinedInput-input:focus,
-.pw-root .MuiInputBase-input:focus,
-.pw-root input:focus,
-.pw-root select:focus,
-.pw-root textarea:focus {
-  outline: none;
-}
-.pw-root .MuiButton-containedPrimary { box-shadow: 0 10px 22px -6px color-mix(in srgb, var(--pw-accent, #6d5ef8) 55%, transparent); }
-.pw-root .MuiButton-containedPrimary:active { transform: scale(0.98); }
-.pw-root .MuiButton-root { min-height: 46px; }
+.pw-root .MuiFilledInput-root:hover { background: color-mix(in srgb, var(--pw-text) 7%, var(--pw-surface)); }
+.pw-root .MuiFilledInput-root.Mui-focused { background: var(--pw-surface); box-shadow: inset 0 0 0 2px var(--pw-accent); }
+.pw-root .MuiFilledInput-root.Mui-error { background: color-mix(in srgb, var(--pw-danger) 8%, var(--pw-surface)); box-shadow: inset 0 0 0 1.5px var(--pw-danger); }
+.pw-root .MuiFilledInput-root::before, .pw-root .MuiFilledInput-root::after { display: none; }
+.pw-root .MuiFormHelperText-root { margin: 6px 2px 0; font-size: 12px; line-height: 1.35; }
+.pw-root .MuiFormHelperText-root.Mui-error { color: var(--pw-danger); }
+.pw-root .MuiInputLabel-root { color: var(--pw-muted); }
+.pw-root .MuiInputLabel-root.Mui-focused { color: var(--pw-accent); }
+.pw-root .MuiInputLabel-root.Mui-error { color: var(--pw-danger); }
+.pw-root input:focus, .pw-root select:focus, .pw-root textarea:focus { outline: none; }
+
+/* ==================== Botões ==================== */
+.pw-root .MuiButton-root { min-height: 46px; border-radius: var(--pw-radius); box-shadow: none; }
+.pw-root .MuiButton-root:hover { box-shadow: none; }
+.pw-root .MuiButton-containedPrimary:active { transform: scale(0.985); }
+.pw-root .MuiButton-text.pw-soft-button,
+.pw-root .pw-soft-button { background: var(--pw-surface); color: var(--pw-text); }
+.pw-root .pw-soft-button:hover { background: color-mix(in srgb, var(--pw-text) 9%, transparent); }
 
 /* ==================== Sub-abas (desktop): pagamento vs. dados ==================== */
-.pw-segmented { display: inline-flex; gap: 3px; padding: 3px; border-radius: 11px; background: color-mix(in srgb, currentColor 6%, transparent); align-self: flex-start; }
+.pw-segmented { display: inline-flex; gap: 3px; padding: 3px; border-radius: calc(var(--pw-radius) + 2px); background: var(--pw-surface); align-self: flex-start; }
 .pw-segmented button {
+  position: relative;
   border: none;
   background: transparent;
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: var(--pw-radius);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 650;
-  color: inherit;
-  opacity: 0.55;
+  color: var(--pw-muted);
   cursor: pointer;
-  transition: opacity 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.pw-segmented button.is-active { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.pw-segmented button.is-active { color: var(--pw-text); background: color-mix(in srgb, var(--pw-text) 9%, transparent); }
+.pw-segmented button:focus-visible { outline: 2px solid var(--pw-accent); outline-offset: 1px; }
+.pw-tab-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--pw-danger); vertical-align: middle; }
+
+/* ==================== Aviso do formulário ==================== */
+.pw-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--pw-radius);
+  color: var(--pw-text);
+  background: color-mix(in srgb, var(--pw-danger) 11%, transparent);
+  animation: pw-message-in 0.22s ease-out;
+}
+.pw-message-icon { display: flex; flex-shrink: 0; margin-top: 1px; color: var(--pw-danger); }
+.pw-message-text { flex: 1; font-size: 13.5px !important; line-height: 1.45 !important; }
+.pw-message--info { background: var(--pw-surface); }
+.pw-message--info .pw-message-icon { color: var(--pw-accent); }
+@keyframes pw-message-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+
+/* ==================== Recorrência ==================== */
+.pw-recurring {
+  padding: 12px 14px;
+  border-radius: var(--pw-radius);
+  background: var(--pw-surface);
+  transition: background 0.2s ease;
+}
+.pw-recurring.is-on { background: color-mix(in srgb, var(--pw-accent) 12%, transparent); }
+
+/* ==================== Resumo (assinatura) ==================== */
+.pw-summary { margin: 0; padding: 4px 14px; border-radius: var(--pw-radius); background: var(--pw-surface); }
+.pw-summary-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.pw-summary-row + .pw-summary-row { border-top: 1px solid color-mix(in srgb, var(--pw-text) 8%, transparent); }
+.pw-summary-row dd { margin: 0; text-align: right; }
 
 /* ==================== Painel de resultado: status + QR ==================== */
 .pw-status {
   padding: 12px 14px;
-  border-radius: 14px;
-  background: color-mix(in srgb, currentColor 5%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: var(--pw-radius);
+  background: var(--pw-surface);
 }
 .pw-status-icon {
   display: flex;
@@ -332,38 +399,40 @@
   flex-shrink: 0;
   border-radius: 50%;
 }
-.pw-status-label { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
-.pw-status--success .pw-status-icon { color: #fff; background: #1fa972; }
-.pw-status--success .pw-status-label { color: #1fa972; }
-.pw-status--error .pw-status-icon { color: #fff; background: #e2434c; }
-.pw-status--error .pw-status-label { color: #e2434c; }
-.pw-status--warning .pw-status-icon { color: #fff; background: #d98c1f; }
-.pw-status--warning .pw-status-label { color: #d98c1f; }
+.pw-status-label { font-size: 14.5px !important; font-weight: 700 !important; letter-spacing: -0.01em; }
+.pw-status--success { background: color-mix(in srgb, var(--pw-success) 11%, transparent); }
+.pw-status--success .pw-status-icon { color: #fff; background: var(--pw-success); }
+.pw-status--success .pw-status-label { color: var(--pw-success); }
+.pw-status--error { background: color-mix(in srgb, var(--pw-danger) 10%, transparent); }
+.pw-status--error .pw-status-icon { color: #fff; background: var(--pw-danger); }
+.pw-status--error .pw-status-label { color: var(--pw-danger); }
+.pw-status--warning { background: color-mix(in srgb, var(--pw-warning) 11%, transparent); }
+.pw-status--warning .pw-status-icon { color: #fff; background: var(--pw-warning); }
+.pw-status--warning .pw-status-label { color: var(--pw-warning); }
 
 .pw-qr-card {
   position: relative;
-  padding: 22px 20px 18px;
-  border-radius: 18px;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 8%, transparent);
+  padding: 22px 20px 16px;
+  border-radius: calc(var(--pw-radius) + 6px);
+  background: var(--pw-surface);
 }
 .pw-qr-image {
   width: 232px;
   height: 232px;
   max-width: 100%;
   background: #fff;
-  border-radius: 14px;
+  border-radius: var(--pw-radius);
   padding: 14px;
   cursor: zoom-in;
-  box-shadow: 0 14px 28px -14px rgba(10, 11, 20, 0.35);
 }
 @media (min-width: 640px) {
   .pw-qr-image { width: 256px; height: 256px; }
 }
 
-/* ==================== Sessões: espaçamento responsivo ==================== */
+/* ==================== Sessões: espaçamento ==================== */
 .pw-session { padding: 18px var(--pw-space) var(--pw-space); }
-@media (min-width: 640px) {
-  .pw-session { padding: 22px var(--pw-space) var(--pw-space); }
-}
 
+/* ==================== Movimento reduzido ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .pw-root *, .pw-root *::before, .pw-root *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
