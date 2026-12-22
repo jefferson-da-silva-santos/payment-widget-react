@@ -43,7 +43,7 @@ export default function SubscriptionResultPanel({ subscription, recurring, amoun
 
   return (
     <Stack spacing={2.5} className="pw-session">
-      <Stack direction="row" spacing={1.5} alignItems="center" className={`pw-status pw-status--${info.tone}`}>
+      <Stack direction="row" spacing={1.5} className={`pw-status pw-status--${info.tone}`} sx={{ alignItems: "center" }}>
         <Box className="pw-status-icon"><CheckIcon /></Box>
         <Stack spacing={0.15}>
           <Typography className="pw-status-label">{info.label}</Typography>
@@ -55,7 +55,7 @@ export default function SubscriptionResultPanel({ subscription, recurring, amoun
         {rows.map(([label, value]) => (
           <Box key={label} className="pw-summary-row">
             <Typography component="dt" variant="body2" color="text.secondary">{label}</Typography>
-            <Typography component="dd" variant="body2" fontWeight={650}>{value}</Typography>
+            <Typography component="dd" variant="body2" sx={{ fontWeight: 650 }}>{value}</Typography>
           </Box>
         ))}
       </Box>

@@ -33,7 +33,7 @@ export default function AmountHeader({
 
   return (
     <Box className="pw-amount-header">
-      <Stack direction="row" alignItems="center" spacing={0.75} className="pw-amount-eyebrow">
+      <Stack direction="row" spacing={0.75} className="pw-amount-eyebrow" sx={{ alignItems: "center" }}>
         <Box className="pw-amount-eyebrow-icon">
           <ShieldIcon />
         </Box>

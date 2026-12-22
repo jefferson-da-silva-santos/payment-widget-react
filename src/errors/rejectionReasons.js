@@ -37,3 +37,13 @@ const FALLBACK = 'O pagamento não foi autorizado. Tente outro cartão ou outra 
 export function rejectionMessage(statusDetail) {
   return (statusDetail && REASONS[String(statusDetail).toLowerCase()]) || FALLBACK;
 }
+
+const PENDING = {
+  pending_contingency: REASONS.pending_contingency,
+  pending_review_manual: REASONS.pending_review_manual,
+};
+
+/** Frase específica para pagamentos em análise; null quando não há. */
+export function pendingMessage(statusDetail) {
+  return (statusDetail && PENDING[String(statusDetail).toLowerCase()]) || null;
+}

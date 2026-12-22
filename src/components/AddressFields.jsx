@@ -12,7 +12,7 @@ export default function AddressFields({ address, onChange, recentAddresses = [],
   return (
     <Stack spacing={2}>
       {recentAddresses.length > 0 && (
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
           {recentAddresses.map((addr) => (
             <Chip
               key={addr.zipCode}

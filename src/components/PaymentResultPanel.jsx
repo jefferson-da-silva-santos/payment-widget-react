@@ -1,12 +1,13 @@
 // ARQUIVO: src/components/PaymentResultPanel.jsx
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState } from 'react';
 import Stack from '@mui/material/Stack';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 import QrCodeModal from './QrCodeModal.jsx';
-import { rejectionMessage } from '../errors/rejectionReasons.js';
+import { rejectionMessage, pendingMessage } from '../errors/rejectionReasons.js';
+import { usePaymentPolling } from '../hooks/usePaymentPolling.js';
 
 const STATUS_LABEL = {
   PENDING: 'Aguardando pagamento',
@@ -29,7 +30,6 @@ const STATUS_DESCRIPTION = {
 };
 
 const POLLABLE = ['PENDING', 'IN_PROCESS'];
-const POLL_INTERVAL_MS = 3000;
 
 function statusColor(status) {
   if (status === 'APPROVED') return 'success';
@@ -62,37 +62,12 @@ function StatusIcon({ status }) {
 
 export default function PaymentResultPanel({ payment, apiClient, onApproved, onRejected, onCancelled, onStatusChange, onRetry }) {
   const [copied, setCopied] = useState(false);
-  const [current, setCurrent] = useState(payment);
-  const pollRef = useRef(null);
-
-  const stopPolling = useCallback(() => {
-    if (pollRef.current) clearInterval(pollRef.current);
-    pollRef.current = null;
-  }, []);
-
-  useEffect(() => {
-    setCurrent(payment);
-    stopPolling();
-
-    if (!payment || !POLLABLE.includes(payment.status)) return undefined;
-
-    pollRef.current = setInterval(async () => {
-      try {
-        const { data } = await apiClient.getPayment(payment.id, { syncWithMp: true });
-        setCurrent(data);
-        onStatusChange?.(data);
-        if (data.status === 'APPROVED') onApproved?.(data);
-        if (data.status === 'REJECTED' || data.status === 'CHARGED_BACK') onRejected?.(data);
-        if (data.status === 'CANCELLED') onCancelled?.(data);
-        if (!POLLABLE.includes(data.status)) stopPolling();
-      } catch {
-        // falha pontual de rede não derruba o polling
-      }
-    }, POLL_INTERVAL_MS);
-
-    return stopPolling;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payment]);
+  const { current, checking, stale, checkNow, isPending } = usePaymentPolling(payment, apiClient, (data) => {
+    onStatusChange?.(data);
+    if (data.status === 'APPROVED') onApproved?.(data);
+    if (data.status === 'REJECTED' || data.status === 'CHARGED_BACK') onRejected?.(data);
+    if (data.status === 'CANCELLED') onCancelled?.(data);
+  });
 
   if (!current) return null;
 
@@ -101,9 +76,7 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
   const detail = current.statusDetail ?? current.status_detail;
   const description = isRejected
     ? rejectionMessage(detail)
-    : current.status === 'IN_PROCESS' && detail
-      ? rejectionMessage(detail)
-      : STATUS_DESCRIPTION[current.status] ?? '';
+    : pendingMessage(detail) ?? STATUS_DESCRIPTION[current.status] ?? '';
   const canRetry = onRetry && ['REJECTED', 'CANCELLED'].includes(current.status);
 
   async function copyPix() {
@@ -118,7 +91,7 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
 
   return (
     <Stack spacing={2.5} className="pw-session">
-      <Stack direction="row" spacing={1.5} alignItems="center" className={`pw-status pw-status--${color}`}>
+      <Stack direction="row" spacing={1.5} className={`pw-status pw-status--${color}`} sx={{ alignItems: "center" }}>
         <Box className="pw-status-icon">
           <StatusIcon status={current.status} />
         </Box>
@@ -130,8 +103,19 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
         </Stack>
       </Stack>
 
+      {isPending && (
+        <Stack direction="row" spacing={1} className="pw-check-row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
+          <Typography variant="caption" color="text.secondary" aria-live="polite">
+            {stale ? 'Não conseguimos confirmar sozinhos agora.' : 'Já pagou? A confirmação costuma levar alguns segundos.'}
+          </Typography>
+          <Button size="small" variant="text" onClick={checkNow} disabled={checking} sx={{ flexShrink: 0 }}>
+            {checking ? 'Conferindo…' : 'Conferir agora'}
+          </Button>
+        </Stack>
+      )}
+
       {current.pix?.qrCodeBase64 && (
-        <Stack alignItems="center" spacing={1.5} className="pw-qr-card">
+        <Stack spacing={1.5} className="pw-qr-card" sx={{ alignItems: "center" }}>
           <QrCodeModal
             qrCodeBase64={current.pix.qrCodeBase64}
             trigger={
