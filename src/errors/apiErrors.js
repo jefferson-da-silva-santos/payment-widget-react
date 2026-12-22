@@ -9,6 +9,7 @@ const BY_CODE = {
   RATE_LIMITED: 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.',
   MP_REQUEST_FAILED: 'Não conseguimos falar com o Mercado Pago agora. Tente de novo em instantes.',
   VALIDATION_ERROR: 'Alguns dados não estão certos. Confira as informações e tente de novo.',
+  INVALID_JSON_RESPONSE: 'O servidor demorou para responder. Tente de novo em instantes.',
   PAYMENT_ALREADY_PROCESSED: 'Este pagamento já foi processado.',
 };
 

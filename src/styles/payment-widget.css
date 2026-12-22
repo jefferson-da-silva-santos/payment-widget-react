@@ -18,6 +18,9 @@
   box-sizing: border-box;
 }
 .pw-root *, .pw-root *::before, .pw-root *::after { box-sizing: border-box; }
+/* Os campos do MUI calculam a altura com content-box. Com border-box o
+   padding come a altura e o texto encosta no rótulo. */
+.pw-root .MuiInputBase-input { box-sizing: content-box; }
 .pw-root--card { --pw-space: 20px; }
 @media (min-width: 640px) {
   .pw-root--card { --pw-space: 26px; }
