@@ -435,6 +435,99 @@
 /* ==================== Sessões: espaçamento ==================== */
 .pw-session { padding: 18px var(--pw-space) var(--pw-space); }
 
+
+/* ==================== Ilustrações interativas ==================== */
+.pw-ill {
+  --pw-rx: 0deg; --pw-ry: 0deg;
+  position: relative;
+  width: var(--pw-ill-size, 168px);
+  height: calc(var(--pw-ill-size, 168px) * 0.86);
+  display: grid;
+  place-items: center;
+  perspective: 700px;
+  touch-action: pan-y;
+}
+.pw-ill-body {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform: rotateX(var(--pw-rx)) rotateY(var(--pw-ry));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: pw-ill-float 4.8s ease-in-out infinite;
+}
+.pw-ill-body img, .pw-ill-body svg { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.pw-ill-glow {
+  position: absolute;
+  inset: 18% 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pw-accent) 34%, transparent), transparent);
+  filter: blur(10px);
+  animation: pw-ill-glow 4.8s ease-in-out infinite;
+}
+@keyframes pw-ill-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes pw-ill-glow { 0%, 100% { opacity: 0.7; scale: 0.94; } 50% { opacity: 1; scale: 1.04; } }
+.pw-ill-beam { animation: pw-ill-beam 2.2s ease-in-out infinite; }
+@keyframes pw-ill-beam { 0%, 100% { transform: translateY(0); opacity: 0.2; } 50% { transform: translateY(44px); opacity: 0.7; } }
+
+.pw-ill--receive .pw-ill-body { animation: pw-ill-receive 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes pw-ill-receive { 0% { scale: 0.92; } 45% { scale: 1.06; } 100% { scale: 1; } }
+
+.pw-ill--success .pw-ill-body { animation: pw-ill-pop 0.75s cubic-bezier(0.3, 1.6, 0.5, 1) both, pw-ill-float 4.8s ease-in-out 0.75s infinite; }
+.pw-ill--success .pw-ill-glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--pw-success) 38%, transparent), transparent); }
+@keyframes pw-ill-pop { 0% { scale: 0.6; opacity: 0; translate: 0 12px; } 60% { scale: 1.08; opacity: 1; } 100% { scale: 1; translate: 0 0; } }
+.pw-ill-check { stroke-dasharray: 90; stroke-dashoffset: 90; animation: pw-ill-draw 0.5s ease-out 0.35s forwards; }
+@keyframes pw-ill-draw { to { stroke-dashoffset: 0; } }
+.pw-ill-burst { position: absolute; left: 50%; top: 50%; z-index: 2; pointer-events: none; }
+.pw-ill-burst i {
+  position: absolute; left: 0; top: 0;
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: var(--pw-accent);
+  opacity: 0;
+  animation: pw-ill-burst 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) 0.15s forwards;
+}
+.pw-ill-burst i:nth-child(3n) { background: var(--pw-success); border-radius: 2px; }
+@keyframes pw-ill-burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(1); }
+}
+
+.pw-ill--shake .pw-ill-body { animation: pw-ill-shake 0.6s ease-in-out both, pw-ill-float 4.8s ease-in-out 0.6s infinite; }
+.pw-ill--shake .pw-ill-glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--pw-danger) 26%, transparent), transparent); }
+@keyframes pw-ill-shake { 0%, 100% { rotate: 0deg; } 20% { rotate: -6deg; } 40% { rotate: 5deg; } 60% { rotate: -3deg; } 80% { rotate: 2deg; } }
+
+.pw-result .pw-status-label { margin-top: 2px; font-size: 18px !important; }
+.pw-result--success .pw-status-label { color: var(--pw-success); }
+.pw-result--error .pw-status-label { color: var(--pw-danger); }
+.pw-retry { animation: pw-message-in 0.3s ease-out 0.4s both; }
+
+/* ==================== Pix aguardando ==================== */
+.pw-wait-title { font-size: 17px !important; font-weight: 750 !important; letter-spacing: -0.01em; }
+.pw-wait-timer { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.pw-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pw-accent); animation: pw-live 1.6s ease-in-out infinite; }
+@keyframes pw-live { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.35; scale: 0.7; } }
+
+.pw-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pw-steps li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--pw-radius); color: var(--pw-muted); font-size: 13.5px; transition: background 0.3s ease, color 0.3s ease; }
+.pw-step-mark { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; background: var(--pw-surface); color: #fff; transition: background 0.3s ease; }
+.pw-steps li.is-current { color: var(--pw-text); background: color-mix(in srgb, var(--pw-accent) 10%, transparent); font-weight: 600; }
+.pw-steps li.is-current .pw-step-mark { background: transparent; box-shadow: inset 0 0 0 2px var(--pw-accent); animation: pw-step-pulse 1.8s ease-in-out infinite; }
+.pw-steps li.is-done { color: var(--pw-text); }
+.pw-steps li.is-done .pw-step-mark { background: var(--pw-success); animation: pw-ill-receive 0.5s ease-out both; }
+@keyframes pw-step-pulse { 0%, 100% { box-shadow: inset 0 0 0 2px var(--pw-accent), 0 0 0 0 color-mix(in srgb, var(--pw-accent) 35%, transparent); } 50% { box-shadow: inset 0 0 0 2px var(--pw-accent), 0 0 0 6px transparent; } }
+
+.pw-qr-button { border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: var(--pw-radius); transition: transform 0.2s ease; }
+.pw-qr-button:hover { transform: scale(1.02); }
+.pw-qr-button:focus-visible { outline: 2px solid var(--pw-accent); outline-offset: 3px; }
+.pw-qr-button .pw-qr-image { display: block; cursor: inherit; }
+
+.pw-code { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: var(--pw-radius); background: var(--pw-surface); transition: background 0.25s ease; }
+.pw-code.is-copied { background: color-mix(in srgb, var(--pw-success) 13%, var(--pw-surface)); }
+.pw-code-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--pw-mono); font-size: 12.5px; color: var(--pw-muted); }
+
 /* ==================== Movimento reduzido ==================== */
 @media (prefers-reduced-motion: reduce) {
   .pw-root *, .pw-root *::before, .pw-root *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

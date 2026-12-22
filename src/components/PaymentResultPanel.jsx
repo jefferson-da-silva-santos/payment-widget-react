@@ -1,11 +1,10 @@
 // ARQUIVO: src/components/PaymentResultPanel.jsx
-import { useState } from 'react';
 import Stack from '@mui/material/Stack';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
-import QrCodeModal from './QrCodeModal.jsx';
+import PixWaiting from './PixWaiting.jsx';
+import Illustration from './illustrations/Illustration.jsx';
 import { rejectionMessage, pendingMessage } from '../errors/rejectionReasons.js';
 import { usePaymentPolling } from '../hooks/usePaymentPolling.js';
 
@@ -37,31 +36,7 @@ function statusColor(status) {
   return 'warning';
 }
 
-function CheckIcon(props) {
-  return (
-    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" {...props}>
-      <path d="M2.5 7.2 5.6 10.3 11.5 3.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function CrossIcon(props) {
-  return (
-    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" {...props}>
-      <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function StatusIcon({ status }) {
-  if (POLLABLE.includes(status)) return <CircularProgress size={12} color="inherit" thickness={5} />;
-  if (status === 'APPROVED') return <CheckIcon />;
-  if (['REJECTED', 'CANCELLED', 'CHARGED_BACK'].includes(status)) return <CrossIcon />;
-  return <CheckIcon />;
-}
-
 export default function PaymentResultPanel({ payment, apiClient, onApproved, onRejected, onCancelled, onStatusChange, onRetry }) {
-  const [copied, setCopied] = useState(false);
   const { current, checking, stale, checkNow, isPending } = usePaymentPolling(payment, apiClient, (data) => {
     onStatusChange?.(data);
     if (data.status === 'APPROVED') onApproved?.(data);
@@ -79,34 +54,39 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
     : pendingMessage(detail) ?? STATUS_DESCRIPTION[current.status] ?? '';
   const canRetry = onRetry && ['REJECTED', 'CANCELLED'].includes(current.status);
 
-  async function copyPix() {
-    try {
-      await navigator.clipboard?.writeText(current.pix.qrCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
+
+  const isPix = !!current.pix?.qrCode || !!current.pix?.qrCodeBase64;
+  const illustration =
+    current.status === 'APPROVED'
+      ? { name: 'aprovado', mood: 'success' }
+      : ['REJECTED', 'CANCELLED', 'CHARGED_BACK'].includes(current.status)
+        ? { name: 'recusado', mood: 'shake' }
+        : current.ticketUrl
+          ? { name: 'boleto', mood: 'idle' }
+          : { name: 'cartao-processando', mood: 'idle' };
+
+  if (isPending && isPix) {
+    return (
+      <Stack spacing={2.5} className="pw-session">
+        <PixWaiting pix={current.pix} checking={checking} stale={stale} onCheck={checkNow} />
+      </Stack>
+    );
   }
 
   return (
     <Stack spacing={2.5} className="pw-session">
-      <Stack direction="row" spacing={1.5} className={`pw-status pw-status--${color}`} sx={{ alignItems: "center" }}>
-        <Box className="pw-status-icon">
-          <StatusIcon status={current.status} />
-        </Box>
-        <Stack spacing={0.15}>
-          <Typography className="pw-status-label">{STATUS_LABEL[current.status] ?? current.status}</Typography>
-          <Typography variant="caption" color="text.secondary">
-            {description}
-          </Typography>
-        </Stack>
+      <Stack spacing={1.25} sx={{ alignItems: 'center', textAlign: 'center' }} className={`pw-result pw-result--${color}`}>
+        <Illustration name={illustration.name} mood={illustration.mood} label={STATUS_LABEL[current.status]} />
+        <Typography className="pw-status-label" component="h3">{STATUS_LABEL[current.status] ?? current.status}</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 340 }}>
+          {description}
+        </Typography>
       </Stack>
 
       {isPending && (
-        <Stack direction="row" spacing={1} className="pw-check-row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
+        <Stack direction="row" spacing={1} className="pw-check-row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography variant="caption" color="text.secondary" aria-live="polite">
-            {stale ? 'Não conseguimos confirmar sozinhos agora.' : 'Já pagou? A confirmação costuma levar alguns segundos.'}
+            {stale ? 'Não conseguimos confirmar sozinhos agora.' : 'Atualizamos aqui assim que o pagamento for confirmado.'}
           </Typography>
           <Button size="small" variant="text" onClick={checkNow} disabled={checking} sx={{ flexShrink: 0 }}>
             {checking ? 'Conferindo…' : 'Conferir agora'}
@@ -114,36 +94,14 @@ export default function PaymentResultPanel({ payment, apiClient, onApproved, onR
         </Stack>
       )}
 
-      {isPending && current.pix?.qrCodeBase64 && (
-        <Stack spacing={1.5} className="pw-qr-card" sx={{ alignItems: "center" }}>
-          <QrCodeModal
-            qrCodeBase64={current.pix.qrCodeBase64}
-            trigger={
-              <Box
-                component="img"
-                src={`data:image/png;base64,${current.pix.qrCodeBase64}`}
-                alt="QR Code Pix - clique para ampliar"
-                className="pw-qr-image"
-              />
-            }
-          />
-          <Typography variant="caption" color="text.secondary">
-            Clique no QR Code para ampliar
-          </Typography>
-          <Button size="small" variant="text" onClick={copyPix} aria-live="polite">
-            {copied ? 'Código copiado' : 'Copiar código Pix'}
-          </Button>
-        </Stack>
-      )}
-
       {current.ticketUrl && (
-        <Button variant="text" className="pw-soft-button" href={current.ticketUrl} target="_blank" rel="noreferrer">
+        <Button variant="contained" href={current.ticketUrl} target="_blank" rel="noreferrer">
           Abrir boleto
         </Button>
       )}
 
       {canRetry && (
-        <Button variant="contained" onClick={onRetry}>
+        <Button variant="contained" onClick={onRetry} className="pw-retry">
           Tentar de novo
         </Button>
       )}

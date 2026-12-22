@@ -27,6 +27,7 @@ import SavedCardsPicker from '../SavedCardsPicker.jsx';
 import SessionTabs from '../SessionTabs.jsx';
 import FormMessage from '../FormMessage.jsx';
 import CardPreview from '../animations/CardPreview.jsx';
+import Illustration from '../illustrations/Illustration.jsx';
 import { useMercadoPagoSdk } from '../../hooks/useMercadoPagoSdk.js';
 import { maskCardNumber, maskExpiry, maskCvv, parseExpiry, detectCardBrand } from '../../masks/card.js';
 import { documentType, onlyDigits } from '../../masks/document.js';
@@ -197,7 +198,13 @@ export default function CardSession({
         errorKey={showErrorTab}
         paymentPane={
           <>
-            {!usingSavedCard && (
+            {busy && (
+              <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                <Illustration name="cartao-processando" mood="receive" label="Processando o cartão" />
+              </Box>
+            )}
+
+            {!usingSavedCard && !busy && (
               <CardPreview
                 cardNumber={cardNumber}
                 cardholderName={cardholderName}
